@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Address Fields Test - Sai Mangal Services</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .test-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        input[readonly] {
+            background: #f0f0f0;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="test-form">
+        <h1>🔍 Address Auto-Fill Test</h1>
+        <p class="subtitle">Test the pincode-based auto-fill functionality</p>
+
+        <div class="info-box">
+            <strong>📌 How to test:</strong><br>
+            1. Enter a valid Indian pincode (e.g., 110001, 400001, 560001)<br>
+            2. Click outside the pincode field or press Tab<br>
+            3. State and District fields will auto-fill
+        </div>
+
+        <div class="form-group">
+            <label for="testName">Hall/Service Name:</label>
+            <input type="text" id="testName" placeholder="Enter name">
+        </div>
+
+        <div class="form-group">
+            <label for="testAddress">Address/Street:</label>
+            <input type="text" id="testAddress" placeholder="Enter street address">
+        </div>
+
+        <div class="form-group">
+            <label for="testPincode">Pincode: *</label>
+            <input type="text" id="testPincode" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit pincode">
+        </div>
+
+        <div class="form-group">
+            <label for="testState">State (auto-filled):</label>
+            <input type="text" id="testState" readonly placeholder="Will be auto-filled">
+        </div>
+
+        <div class="form-group">
+            <label for="testDistrict">District (auto-filled):</label>
+            <input type="text" id="testDistrict" readonly placeholder="Will be auto-filled">
+        </div>
+
+        <div id="statusMessage" class="status"></div>
+    </div>
+
+    <script src="admin-address.js"></script>
+    <script>
+        // Override the fetchPincodeData function to work with test fields
+        window.addEventListener('load', function () {
+            const pincodeInput = document.getElementById('testPincode');
+
+            pincodeInput.addEventListener('blur', async function () {
+                const pincode = this.value.trim();
+                const statusDiv = document.getElementById('statusMessage');
+
+                if (!/^\d{6}$/.test(pincode)) {
+                    if (pincode.length > 0) {
+                        statusDiv.textContent = '❌ Please enter a valid 6-digit pincode';
+                        statusDiv.className = 'status error';
+                        statusDiv.style.display = 'block';
+                    }
+                    return;
+                }
+
+                try {
+                    statusDiv.textContent = '⏳ Fetching address details...';
+                    statusDiv.className = 'status';
+                    statusDiv.style.display = 'block';
+                    statusDiv.style.background = '#fff3cd';
+                    statusDiv.style.color = '#856404';
+
+                    const response = await fetch(`https://api.postalpincode.in/pincode/${pincode}`);
+                    const data = await response.json();
+
+                    if (data && data[0] && data[0].Status === "Success" && data[0].PostOffice && data[0].PostOffice.length > 0) {
+                        const postOffice = data[0].PostOffice[0];
+                        const state = postOffice.State;
+                        const district = postOffice.District;
+
+                        document.getElementById('testState').value = state;
+                        document.getElementById('testDistrict').value = district;
+
+                        statusDiv.textContent = `✅ Success! Found: ${district}, ${state}`;
+                        statusDiv.className = 'status success';
+                        statusDiv.style.display = 'block';
+                    } else {
+                        document.getElementById('testState').value = '';
+                        document.getElementById('testDistrict').value = '';
+                        statusDiv.textContent = '❌ Invalid pincode. Please check and try again.';
+                        statusDiv.className = 'status error';
+                        statusDiv.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Error fetching pincode data:', error);
+                    statusDiv.textContent = '❌ Failed to fetch data. Please check your internet connection.';
+                    statusDiv.className = 'status error';
+                    statusDiv.style.display = 'block';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

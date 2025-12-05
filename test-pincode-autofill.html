@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Address Fields Test - Sai Mangal Services</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .test-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .test-section h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input[readonly] {
+            background: #f0f0f0;
+            cursor: not-allowed;
+        }
+
+        .status {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .test-results {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #fff3cd;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .test-results h3 {
+            color: #856404;
+            margin-bottom: 1rem;
+        }
+
+        .test-results ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .test-results li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #ffeaa7;
+        }
+
+        .test-results li:last-child {
+            border-bottom: none;
+        }
+
+        .checkmark {
+            color: #28a745;
+            margin-right: 0.5rem;
+            font-weight: bold;
+        }
+
+        .crossmark {
+            color: #dc3545;
+            margin-right: 0.5rem;
+            font-weight: bold;
+        }
+
+        .example-pincodes {
+            background: #e7f3ff;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+
+        .example-pincodes h4 {
+            color: #0056b3;
+            margin-bottom: 0.5rem;
+        }
+
+        .example-pincodes ul {
+            list-style: none;
+            padding-left: 1rem;
+        }
+
+        .example-pincodes li {
+            padding: 0.25rem 0;
+            color: #004085;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎯 Address Fields Test</h1>
+        <p class="subtitle">Test the pincode autofill functionality</p>
+
+        <div class="test-section">
+            <h2>📋 Test Form</h2>
+            <div class="form-group">
+                <label for="hallName">Hall Name:</label>
+                <input type="text" id="hallName" placeholder="Enter hall name" value="Test Hall">
+            </div>
+
+            <div class="form-group">
+                <label for="hallLocation">Address/Street:</label>
+                <input type="text" id="hallLocation" placeholder="Enter address" value="123 Main Street">
+            </div>
+
+            <div class="form-group">
+                <label for="hallPincode">Pincode (6 digits):</label>
+                <input type="text" id="hallPincode" placeholder="Enter 6-digit pincode" maxlength="6"
+                    pattern="[0-9]{6}">
+            </div>
+
+            <div class="form-group">
+                <label for="hallState">State (auto-filled):</label>
+                <input type="text" id="hallState" placeholder="State will auto-fill" readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="hallDistrict">District (auto-filled):</label>
+                <input type="text" id="hallDistrict" placeholder="District will auto-fill" readonly>
+            </div>
+
+            <div id="status" class="status"></div>
+
+            <div class="example-pincodes">
+                <h4>📍 Example Pincodes to Try:</h4>
+                <ul>
+                    <li>110001 - Delhi, Central Delhi</li>
+                    <li>400001 - Maharashtra, Mumbai</li>
+                    <li>560001 - Karnataka, Bangalore</li>
+                    <li>600001 - Tamil Nadu, Chennai</li>
+                    <li>440001 - Maharashtra, Nagpur</li>
+                    <li>431601 - Maharashtra, Nanded</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="test-results">
+            <h3>✅ What to Test:</h3>
+            <ul>
+                <li><span class="checkmark">✓</span> <strong>Type a 6-digit pincode</strong> - State and District should
+                    auto-fill immediately</li>
+                <li><span class="checkmark">✓</span> <strong>Tab out after typing</strong> - Should also trigger
+                    autofill (backup method)</li>
+                <li><span class="checkmark">✓</span> <strong>Try invalid pincode</strong> - Should show error message
+                </li>
+                <li><span class="checkmark">✓</span> <strong>Test with different pincodes</strong> - Each should show
+                    correct state and district</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Pincode auto-fill function using India Post API
+        async function fetchPincodeData(pincode, stateFieldId, districtFieldId) {
+            const statusEl = document.getElementById('status');
+
+            // Validate pincode
+            if (!/^\d{6}$/.test(pincode)) {
+                return;
+            }
+
+            statusEl.className = 'status info';
+            statusEl.style.display = 'block';
+            statusEl.textContent = '🔍 Fetching location data...';
+
+            try {
+                const response = await fetch(`https://api.postalpincode.in/pincode/${pincode}`);
+                const data = await response.json();
+
+                if (data && data[0] && data[0].Status === "Success" && data[0].PostOffice && data[0].PostOffice.length > 0) {
+                    const postOffice = data[0].PostOffice[0];
+                    const state = postOffice.State;
+                    const district = postOffice.District;
+
+                    document.getElementById(stateFieldId).value = state;
+                    document.getElementById(districtFieldId).value = district;
+
+                    statusEl.className = 'status success';
+                    statusEl.textContent = '✅ Success! Location data loaded: ' + state + ', ' + district;
+                } else {
+                    document.getElementById(stateFieldId).value = '';
+                    document.getElementById(districtFieldId).value = '';
+
+                    statusEl.className = 'status error';
+                    statusEl.textContent = '❌ Invalid pincode. Please enter a valid Indian pincode.';
+                }
+            } catch (error) {
+                console.error('Error fetching pincode data:', error);
+                document.getElementById(stateFieldId).value = '';
+                document.getElementById(districtFieldId).value = '';
+
+                statusEl.className = 'status error';
+                statusEl.textContent = '❌ Error fetching data. Please check your internet connection.';
+            }
+        }
+
+        // Initialize pincode listeners
+        function initPincodeListeners() {
+            const hallPincodeInput = document.getElementById('hallPincode');
+            if (hallPincodeInput) {
+                // Auto-fill on blur (when user tabs out)
+                hallPincodeInput.addEventListener('blur', function () {
+                    fetchPincodeData(this.value, 'hallState', 'hallDistrict');
+                });
+
+                // Auto-fill on input (when 6 digits are entered)
+                hallPincodeInput.addEventListener('input', function () {
+                    if (this.value.length === 6) {
+                        fetchPincodeData(this.value, 'hallState', 'hallDistrict');
+                    } else if (this.value.length < 6) {
+                        // Clear fields if less than 6 digits
+                        document.getElementById('hallState').value = '';
+                        document.getElementById('hallDistrict').value = '';
+                        const statusEl = document.getElementById('status');
+                        statusEl.style.display = 'none';
+                    }
+                });
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', initPincodeListeners);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Sai Mangal Services</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 100px 2rem 2rem;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0a0404 0%, #1a0a0a 100%);
+        }
+
+        .admin-header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .admin-title {
+            color: var(--color-primary);
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .admin-subtitle {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            transition: all var(--transition-normal);
+        }
+
+        .stat-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+
+        .dashboard-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-title-admin {
+            color: var(--color-light);
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        .data-table th {
+            color: var(--color-primary);
+            font-weight: 600;
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .data-table td {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .status-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: #fbbf24;
+            color: #000;
+        }
+
+        .status-confirmed {
+            background: #10b981;
+            color: white;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            margin-right: 0.5rem;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-approve {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-approve:hover {
+            background: #059669;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+
+        .add-form {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-input {
+            padding: 0.75rem 1rem;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--color-light);
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        /* Select dropdown styling */
+        select.form-input {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D4AF37' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.5rem;
+            padding-right: 2.5rem;
+        }
+
+        select.form-input option {
+            background: #1a0a0a;
+            color: #ffffff;
+            padding: 0.75rem 1rem;
+        }
+
+        select.form-input option:hover {
+            background: rgba(212, 175, 55, 0.3);
+            color: #D4AF37;
+        }
+
+        select.form-input option:checked {
+            background: linear-gradient(#D4AF37, #D4AF37);
+            background-color: #D4AF37;
+            color: #1a0a0a;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">💍</span>
+                <span class="logo-text">Sai Mangal - Admin</span>
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Back to Website</a>
+                <button class="btn-login" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <!-- Header -->
+        <div class="admin-header">
+            <h1 class="admin-title">Admin Dashboard</h1>
+            <p class="admin-subtitle">Manage bookings, halls, and services</p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-label">Total Bookings</div>
+                <div class="stat-value" id="totalBookings">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-label">Pending Bookings</div>
+                <div class="stat-value" id="pendingBookings">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-label">Total Users</div>
+                <div class="stat-value" id="totalUsers">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏛️</div>
+                <div class="stat-label">Total Halls</div>
+                <div class="stat-value" id="totalHalls">3</div>
+            </div>
+        </div>
+
+        <!-- Bookings Management -->
+        <div class="dashboard-section">
+            <h2 class="section-title-admin">
+                <span>📋</span>
+                Booking Requests
+            </h2>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User Email</th>
+                            <th>Mobile</th>
+                            <th>Hall</th>
+                            <th>Request Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsTable">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">
+                                No bookings yet
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Users Management -->
+        <div class="dashboard-section">
+            <h2 class="section-title-admin">
+                <span>👥</span>
+                Registered Users
+            </h2>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Mobile</th>
+                            <th>Registration Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTable">
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">
+                                No users registered yet
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Add New Hall -->
+        <div class="dashboard-section">
+            <h2 class="section-title-admin">
+                <span>🏛️</span>
+                Manage Halls
+            </h2>
+
+            <!-- Add Hall Form -->
+            <div
+                style="margin-bottom: 2rem; padding: 1.5rem; background: rgba(212, 175, 55, 0.1); border-radius: var(--radius-md);">
+                <h3 style="color: var(--color-light); margin-top: 0;">Add New Hall</h3>
+                <form class="add-form" id="addHallForm">
+                    <div class="form-row">
+                        <input type="text" class="form-input" placeholder="Hall Name" required id="hallName">
+                        <input type="text" class="form-input" placeholder="Location" required id="hallLocation">
+                    </div>
+                    <div class="form-row">
+                        <input type="text" class="form-input" placeholder="Area (sq ft)" required id="hallArea">
+                        <input type="number" class="form-input" placeholder="Stage Capacity" required id="hallCapacity">
+                    </div>
+                    <div class="form-row">
+                        <input type="text" class="form-input" placeholder="Dining Area" required id="hallDining">
+                        <input type="text" class="form-input" placeholder="Parking Space" required id="hallParking">
+                    </div>
+                    <div class="form-row">
+                        <input type="text" class="form-input" placeholder="Contact Number" required id="hallContact">
+                        <input type="number" class="form-input" placeholder="Base Price (₹)" required
+                            id="hallBasePrice">
+                    </div>
+                    <div class="form-row">
+                        <input type="text" class="form-input" placeholder="Google Maps Link" required id="hallMap">
+                        <input type="text" class="form-input" placeholder="Image Emoji (fallback)" id="hallImage"
+                            maxlength="2" value="🏛️">
+                    </div>
+                    <div class="form-row">
+                        <label style="color:var(--color-light);">Upload Images (optional)</label>
+                        <input type="file" class="form-input" id="hallImagesInput" accept="image/*" multiple>
+                    </div>
+                    <div id="hallImagesPreview" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.5rem;">
+                        <!-- image previews with subtitle inputs will appear here -->
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Hall</button>
+                </form>
+            </div>
+
+            <!-- Halls List -->
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Hall Name</th>
+                            <th>Location</th>
+                            <th>Capacity</th>
+                            <th>Contact</th>
+                            <th>Base Price</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hallsTable">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">
+                                No halls yet
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Manage Services -->
+        <div class="dashboard-section">
+            <h2 class="section-title-admin">
+                <span>💼</span>
+                Manage Services
+            </h2>
+
+            <!-- Add Service Form -->
+            <div
+                style="margin-bottom: 2rem; padding: 1.5rem; background: rgba(212, 175, 55, 0.1); border-radius: var(--radius-md);">
+                <h3 style="color: var(--color-light); margin-top: 0;">Add New Service</h3>
+                <form class="add-form" id="addServiceForm">
+                    <div class="form-row">
+                        <select class="form-input" required id="serviceCategory">
+                            <option value="">-- Select Category --</option>
+                            <option value="beauty">Beauty Parlour</option>
+                            <option value="catering">Catering & Aachai</option>
+                            <option value="band">Band Services</option>
+                            <option value="music">Music/Bhajan/Song</option>
+                            <option value="flower">Flower/Decoration</option>
+                            <option value="mehandi">Mehandi Design</option>
+                            <option value="photography">Photography & Video Shooting</option>
+                        </select>
+                        <input type="text" class="form-input" placeholder="Service Name" required id="serviceName">
+                    </div>
+                    <div class="form-row">
+                        <input type="text" class="form-input" placeholder="Contact Number" required id="serviceContact">
+                        <input type="text" class="form-input" placeholder="Beautician/Detail (optional)"
+                            id="serviceDetail">
+                    </div>
+                    <div class="form-row">
+                        <label style="color:var(--color-light);">Upload Images (optional)</label>
+                        <input type="file" class="form-input" id="serviceImagesInput" accept="image/*" multiple>
+                    </div>
+                    <div id="serviceImagesPreview" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.5rem;">
+                        <!-- image previews with subtitle inputs will appear here -->
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Service</button>
+                </form>
+            </div>
+
+            <!-- Services by Category -->
+            <div id="servicesContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ========== ADMIN FUNCTIONS ==========
+
+        // Load statistics
+        function loadStats() {
+            const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const hallsData = JSON.parse(localStorage.getItem('hallsData') || '[]');
+
+            document.getElementById('totalBookings').textContent = bookings.length;
+            document.getElementById('pendingBookings').textContent =
+                bookings.filter(b => b.status === 'pending').length;
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('totalHalls').textContent = hallsData.length;
+        }
+
+        // Load bookings
+        function loadBookings() {
+            const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+            const tbody = document.getElementById('bookingsTable');
+
+            if (bookings.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">
+                            No bookings yet
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = bookings.map((booking, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${booking.user}</td>
+                    <td>${booking.userPhone || 'N/A'}</td>
+                    <td>${booking.hall}</td>
+                    <td>${new Date(booking.date).toLocaleDateString()}</td>
+                    <td>
+                        <span class="status-badge status-${booking.status}">
+                            ${booking.status.toUpperCase()}
+                        </span>
+                    </td>
+                    <td>
+                        ${booking.status === 'pending' ?
+                    `<button class="action-btn btn-approve" onclick="approveBooking(${index})">
+                                Approve
+                            </button>` : ''}
+                        <button class="action-btn btn-delete" onclick="deleteBooking(${index})">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Load users
+        function loadUsers() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const tbody = document.getElementById('usersTable');
+
+            if (users.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">
+                            No users registered yet
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.mobile || 'N/A'}</td>
+                    <td>${user.registrationDate ? new Date(user.registrationDate).toLocaleDateString() : 'N/A'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ========== HALLS MANAGEMENT ==========
+
+        // Load halls
+        function loadHalls() {
+            const hallsData = JSON.parse(localStorage.getItem('hallsData') || '[]');
+            const tbody = document.getElementById('hallsTable');
+
+            if (hallsData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">
+                            No halls yet
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = hallsData.map((hall, index) => {
+                const thumb = (hall.images && hall.images.length) ? `<img src="${hall.images[0].src}" alt="${hall.name}" style="width:90px;height:60px;object-fit:cover;border-radius:6px;">` : (hall.image || '🏛️');
+                return `
+                <tr>
+                    <td style="font-size: 1rem;">${thumb}</td>
+                    <td>${hall.name}</td>
+                    <td>${hall.location}</td>
+                    <td>${hall.capacity} people</td>
+                    <td>${hall.contact}</td>
+                    <td>₹${hall.basePrice}</td>
+                    <td>
+                        <button class="action-btn btn-approve" onclick="editHall(${index})" style="background: #3b82f6;">
+                            Edit
+                        </button>
+                        <button class="action-btn btn-delete" onclick="deleteHall(${index})">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        // Admin image state and edit index
+        let adminHallImages = [];
+        let editingHallIndex = null;
+
+        function attachHallFormHandlers() {
+            const form = document.getElementById('addHallForm');
+            const fileInput = document.getElementById('hallImagesInput');
+            const preview = document.getElementById('hallImagesPreview');
+
+            // File input change -> read files and render previews
+            if (fileInput) {
+                fileInput.addEventListener('change', (e) => {
+                    const files = Array.from(e.target.files || []);
+                    adminHallImages = [];
+                    preview.innerHTML = '';
+
+                    files.forEach((file, idx) => {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            const src = ev.target.result;
+                            const imageObj = { src, subtitle: '' };
+                            adminHallImages.push(imageObj);
+
+                            const item = document.createElement('div');
+                            item.style.display = 'flex';
+                            item.style.flexDirection = 'column';
+                            item.style.alignItems = 'center';
+                            item.style.gap = '4px';
+
+                            const img = document.createElement('img');
+                            img.src = src;
+                            img.style.width = '120px';
+                            img.style.height = '80px';
+                            img.style.objectFit = 'cover';
+                            img.style.borderRadius = '6px';
+
+                            const sub = document.createElement('input');
+                            sub.type = 'text';
+                            sub.placeholder = 'Image subtitle (optional)';
+                            sub.className = 'form-input';
+                            sub.style.width = '120px';
+                            sub.addEventListener('input', () => {
+                                imageObj.subtitle = sub.value;
+                            });
+
+                            const removeBtn = document.createElement('button');
+                            removeBtn.type = 'button';
+                            removeBtn.className = 'action-btn btn-delete';
+                            removeBtn.textContent = 'Remove';
+                            removeBtn.style.padding = '0.25rem 0.5rem';
+                            removeBtn.addEventListener('click', () => {
+                                const i = adminHallImages.indexOf(imageObj);
+                                if (i > -1) adminHallImages.splice(i, 1);
+                                item.remove();
+                            });
+
+                            item.appendChild(img);
+                            item.appendChild(sub);
+                            item.appendChild(removeBtn);
+                            preview.appendChild(item);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                });
+            }
+
+            // Submit handler - unified for add and update
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                const hallsData = JSON.parse(localStorage.getItem('hallsData') || '[]');
+
+                // Get address field values
+                const pincodeEl = document.getElementById('hallPincode');
+                const stateEl = document.getElementById('hallState');
+                const districtEl = document.getElementById('hallDistrict');
+
+                const base = {
+                    name: document.getElementById('hallName').value,
+                    location: document.getElementById('hallLocation').value,
+                    area: document.getElementById('hallArea').value,
+                    capacity: parseInt(document.getElementById('hallCapacity').value),
+                    diningArea: document.getElementById('hallDining').value,
+                    parking: document.getElementById('hallParking').value,
+                    contact: document.getElementById('hallContact').value,
+                    basePrice: parseInt(document.getElementById('hallBasePrice').value),
+                    mapLink: document.getElementById('hallMap').value,
+                    image: document.getElementById('hallImage').value || '🏛️',
+                    pincode: pincodeEl ? pincodeEl.value : '',
+                    state: stateEl ? stateEl.value : '',
+                    district: districtEl ? districtEl.value : ''
+                };
+
+                const submitBtn = form.querySelector('button');
+
+                if (editingHallIndex === null) {
+                    const maxId = hallsData.length > 0 ? Math.max(...hallsData.map(h => h.id)) : 0;
+                    const newHall = {
+                        id: maxId + 1,
+                        ...base,
+                        images: adminHallImages.length ? adminHallImages.slice() : undefined
+                    };
+                    hallsData.push(newHall);
+                    localStorage.setItem('hallsData', JSON.stringify(hallsData));
+                    alert('Hall added successfully!');
+                } else {
+                    // update existing
+                    hallsData[editingHallIndex] = {
+                        ...hallsData[editingHallIndex],
+                        ...base,
+                        images: adminHallImages.length ? adminHallImages.slice() : hallsData[editingHallIndex].images
+                    };
+                    localStorage.setItem('hallsData', JSON.stringify(hallsData));
+                    alert('Hall updated successfully!');
+                    editingHallIndex = null;
+                    if (submitBtn) submitBtn.textContent = 'Add Hall';
+                }
+
+                // reset
+                form.reset();
+                adminHallImages = [];
+                const prev = document.getElementById('hallImagesPreview');
+                if (prev) prev.innerHTML = '';
+
+                loadHalls();
+                loadStats();
+            });
+        }
+
+        // attach handlers at load
+        document.addEventListener('DOMContentLoaded', attachHallFormHandlers);
+
+        // Delete hall
+        function deleteHall(index) {
+            if (!confirm('Are you sure you want to delete this hall?')) return;
+
+            const hallsData = JSON.parse(localStorage.getItem('hallsData') || '[]');
+            hallsData.splice(index, 1);
+            localStorage.setItem('hallsData', JSON.stringify(hallsData));
+            loadHalls();
+            loadStats();
+            alert('Hall deleted successfully!');
+        }
+
+        // Edit hall - populate form and previews for editing
+        function editHall(index) {
+            const hallsData = JSON.parse(localStorage.getItem('hallsData') || '[]');
+            const hall = hallsData[index];
+
+            editingHallIndex = index;
+
+            document.getElementById('hallName').value = hall.name || '';
+            document.getElementById('hallLocation').value = hall.location || '';
+            document.getElementById('hallArea').value = hall.area || '';
+            document.getElementById('hallCapacity').value = hall.capacity || '';
+            document.getElementById('hallDining').value = hall.diningArea || '';
+            document.getElementById('hallParking').value = hall.parking || '';
+            document.getElementById('hallContact').value = hall.contact || '';
+            document.getElementById('hallBasePrice').value = hall.basePrice || '';
+            document.getElementById('hallMap').value = hall.mapLink || '';
+            document.getElementById('hallImage').value = hall.image || '🏛️';
+
+            // Populate image previews from existing hall images
+            adminHallImages = [];
+            const preview = document.getElementById('hallImagesPreview');
+            preview.innerHTML = '';
+            if (hall.images && hall.images.length) {
+                hall.images.forEach(imgObj => {
+                    const imageObj = { src: imgObj.src, subtitle: imgObj.subtitle || '' };
+                    adminHallImages.push(imageObj);
+
+                    const item = document.createElement('div');
+                    item.style.display = 'flex';
+                    item.style.flexDirection = 'column';
+                    item.style.alignItems = 'center';
+                    item.style.gap = '4px';
+
+                    const img = document.createElement('img');
+                    img.src = imageObj.src;
+                    img.style.width = '120px';
+                    img.style.height = '80px';
+                    img.style.objectFit = 'cover';
+                    img.style.borderRadius = '6px';
+
+                    const sub = document.createElement('input');
+                    sub.type = 'text';
+                    sub.placeholder = 'Image subtitle (optional)';
+                    sub.className = 'form-input';
+                    sub.style.width = '120px';
+                    sub.value = imageObj.subtitle;
+                    sub.addEventListener('input', () => {
+                        imageObj.subtitle = sub.value;
+                    });
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.type = 'button';
+                    removeBtn.className = 'action-btn btn-delete';
+                    removeBtn.textContent = 'Remove';
+                    removeBtn.style.padding = '0.25rem 0.5rem';
+                    removeBtn.addEventListener('click', () => {
+                        const i = adminHallImages.indexOf(imageObj);
+                        if (i > -1) adminHallImages.splice(i, 1);
+                        item.remove();
+                    });
+
+                    item.appendChild(img);
+                    item.appendChild(sub);
+                    item.appendChild(removeBtn);
+                    preview.appendChild(item);
+                });
+            }
+
+            // Change submit button text for clarity
+            const submitBtn = document.querySelector('#addHallForm button');
+            submitBtn.textContent = 'Update Hall';
+
+            window.scrollTo(0, document.getElementById('addHallForm').offsetTop - 100);
+        }
+
+        // ========== SERVICES MANAGEMENT ==========
+
+        // Admin service image state and edit index
+        let adminServiceImages = [];
+        let editingServiceCategory = null;
+        let editingServiceIndex = null;
+
+        function attachServiceFormHandlers() {
+            const form = document.getElementById('addServiceForm');
+            const fileInput = document.getElementById('serviceImagesInput');
+            const preview = document.getElementById('serviceImagesPreview');
+
+            // File input change -> read files and render previews
+            if (fileInput) {
+                fileInput.addEventListener('change', (e) => {
+                    const files = Array.from(e.target.files || []);
+                    adminServiceImages = [];
+                    preview.innerHTML = '';
+
+                    files.forEach((file, idx) => {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            const src = ev.target.result;
+                            const imageObj = { src, subtitle: '' };
+                            adminServiceImages.push(imageObj);
+
+                            const item = document.createElement('div');
+                            item.style.display = 'flex';
+                            item.style.flexDirection = 'column';
+                            item.style.alignItems = 'center';
+                            item.style.gap = '4px';
+
+                            const img = document.createElement('img');
+                            img.src = src;
+                            img.style.width = '120px';
+                            img.style.height = '80px';
+                            img.style.objectFit = 'cover';
+                            img.style.borderRadius = '6px';
+
+                            const sub = document.createElement('input');
+                            sub.type = 'text';
+                            sub.placeholder = 'Image subtitle (optional)';
+                            sub.className = 'form-input';
+                            sub.style.width = '120px';
+                            sub.addEventListener('input', () => {
+                                imageObj.subtitle = sub.value;
+                            });
+
+                            const removeBtn = document.createElement('button');
+                            removeBtn.type = 'button';
+                            removeBtn.className = 'action-btn btn-delete';
+                            removeBtn.textContent = 'Remove';
+                            removeBtn.style.padding = '0.25rem 0.5rem';
+                            removeBtn.addEventListener('click', () => {
+                                const i = adminServiceImages.indexOf(imageObj);
+                                if (i > -1) adminServiceImages.splice(i, 1);
+                                item.remove();
+                            });
+
+                            item.appendChild(img);
+                            item.appendChild(sub);
+                            item.appendChild(removeBtn);
+                            preview.appendChild(item);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                });
+            }
+
+            // Submit handler - unified for add and update
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                const category = document.getElementById('serviceCategory').value;
+                if (!category) {
+                    alert('Please select a category');
+                    return;
+                }
+
+                const servicesData = JSON.parse(localStorage.getItem('servicesData') || '{}');
+                if (!servicesData[category]) {
+                    servicesData[category] = [];
+                }
+
+                const services = servicesData[category];
+                const submitBtn = form.querySelector('button');
+
+                // Get address field values
+                const addressEl = document.getElementById('serviceAddress');
+                const pincodeEl = document.getElementById('servicePincode');
+                const stateEl = document.getElementById('serviceState');
+                const districtEl = document.getElementById('serviceDistrict');
+
+                if (editingServiceCategory === null) {
+                    // Add new service
+                    const maxId = services.length > 0 ? Math.max(...services.map(s => s.id || 0)) : 0;
+                    const newService = {
+                        id: maxId + 1,
+                        name: document.getElementById('serviceName').value,
+                        contact: document.getElementById('serviceContact').value,
+                        beautician: document.getElementById('serviceDetail').value || undefined,
+                        images: adminServiceImages.length ? adminServiceImages.slice() : undefined,
+                        address: addressEl ? addressEl.value : '',
+                        pincode: pincodeEl ? pincodeEl.value : '',
+                        state: stateEl ? stateEl.value : '',
+                        district: districtEl ? districtEl.value : ''
+                    };
+                    services.push(newService);
+                    servicesData[category] = services;
+                    localStorage.setItem('servicesData', JSON.stringify(servicesData));
+                    alert('Service added successfully!');
+                } else {
+                    // Update existing service
+                    servicesData[editingServiceCategory][editingServiceIndex] = {
+                        ...servicesData[editingServiceCategory][editingServiceIndex],
+                        name: document.getElementById('serviceName').value,
+                        contact: document.getElementById('serviceContact').value,
+                        beautician: document.getElementById('serviceDetail').value || undefined,
+                        images: adminServiceImages.length ? adminServiceImages.slice() : servicesData[editingServiceCategory][editingServiceIndex].images,
+                        address: addressEl ? addressEl.value : '',
+                        pincode: pincodeEl ? pincodeEl.value : '',
+                        state: stateEl ? stateEl.value : '',
+                        district: districtEl ? districtEl.value : ''
+                    };
+                    localStorage.setItem('servicesData', JSON.stringify(servicesData));
+                    alert('Service updated successfully!');
+                    editingServiceCategory = null;
+                    editingServiceIndex = null;
+                    if (submitBtn) submitBtn.textContent = 'Add Service';
+                }
+
+                // reset
+                form.reset();
+                adminServiceImages = [];
+                const prev = document.getElementById('serviceImagesPreview');
+                if (prev) prev.innerHTML = '';
+
+                loadServices();
+            });
+        }
+
+        // attach handlers at load
+        document.addEventListener('DOMContentLoaded', attachServiceFormHandlers);
+        function loadServices() {
+            const servicesData = JSON.parse(localStorage.getItem('servicesData') || '{}');
+            const container = document.getElementById('servicesContainer');
+            container.innerHTML = '';
+
+            const categories = [
+                { key: 'beauty', label: '💄 Beauty Parlour' },
+                { key: 'catering', label: '🍽️ Catering & Aachai' },
+                { key: 'band', label: '🥁 Band Services' },
+                { key: 'music', label: '🎶 Music/Bhajan/Song' },
+                { key: 'flower', label: '🌺 Flower/Decoration' },
+                { key: 'mehandi', label: '🍃 Mehandi Design' },
+                { key: 'photography', label: '📸 Photography & Video Shooting' }
+            ];
+
+            categories.forEach(cat => {
+                const services = servicesData[cat.key] || [];
+                const section = document.createElement('div');
+                section.className = 'dashboard-section';
+                section.style.marginTop = '1.5rem';
+
+                let html = `<h3 style="color: var(--color-light); margin-top: 0; margin-bottom: 1rem;">${cat.label}</h3>`;
+                html += '<div class="table-container"><table class="data-table"><thead><tr><th>Image</th><th>Service Name</th><th>Detail</th><th>Contact</th><th>Actions</th></tr></thead><tbody>';
+
+                if (services.length === 0) {
+                    html += `<tr><td colspan="5" style="text-align: center; padding: 1rem; color: rgba(255,255,255,0.5);">No services in this category</td></tr>`;
+                } else {
+                    html += services.map((service, idx) => {
+                        const thumb = (service.images && service.images.length) ? `<img src="${service.images[0].src}" alt="${service.name}" style="width:90px;height:60px;object-fit:cover;border-radius:6px;">` : '-';
+                        return `
+                        <tr>
+                            <td style="font-size: 1rem;">${thumb}</td>
+                            <td>${service.name}</td>
+                            <td>${service.beautician || '-'}</td>
+                            <td>${service.contact}</td>
+                            <td>
+                                <button class="action-btn btn-approve" onclick="editService('${cat.key}', ${idx})" style="background: #3b82f6;">
+                                    Edit
+                                </button>
+                                <button class="action-btn btn-delete" onclick="deleteService('${cat.key}', ${idx})">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    `}).join('');
+                }
+
+                html += '</tbody></table></div>';
+                section.innerHTML = html;
+                container.appendChild(section);
+            });
+        }
+
+        // Delete service
+        function deleteService(category, index) {
+            if (!confirm('Are you sure you want to delete this service?')) return;
+
+            const servicesData = JSON.parse(localStorage.getItem('servicesData') || '{}');
+            servicesData[category].splice(index, 1);
+            localStorage.setItem('servicesData', JSON.stringify(servicesData));
+            loadServices();
+            alert('Service deleted successfully!');
+        }
+
+        // Edit service - populate form and previews for editing
+        function editService(category, index) {
+            const servicesData = JSON.parse(localStorage.getItem('servicesData') || '{}');
+            const service = servicesData[category][index];
+
+            editingServiceCategory = category;
+            editingServiceIndex = index;
+
+            document.getElementById('serviceCategory').value = category;
+            document.getElementById('serviceName').value = service.name;
+            document.getElementById('serviceContact').value = service.contact;
+            document.getElementById('serviceDetail').value = service.beautician || '';
+
+            // Populate image previews from existing service images
+            adminServiceImages = [];
+            const preview = document.getElementById('serviceImagesPreview');
+            preview.innerHTML = '';
+            if (service.images && service.images.length) {
+                service.images.forEach(imgObj => {
+                    const imageObj = { src: imgObj.src, subtitle: imgObj.subtitle || '' };
+                    adminServiceImages.push(imageObj);
+
+                    const item = document.createElement('div');
+                    item.style.display = 'flex';
+                    item.style.flexDirection = 'column';
+                    item.style.alignItems = 'center';
+                    item.style.gap = '4px';
+
+                    const img = document.createElement('img');
+                    img.src = imageObj.src;
+                    img.style.width = '120px';
+                    img.style.height = '80px';
+                    img.style.objectFit = 'cover';
+                    img.style.borderRadius = '6px';
+
+                    const sub = document.createElement('input');
+                    sub.type = 'text';
+                    sub.placeholder = 'Image subtitle (optional)';
+                    sub.className = 'form-input';
+                    sub.style.width = '120px';
+                    sub.value = imageObj.subtitle;
+                    sub.addEventListener('input', () => {
+                        imageObj.subtitle = sub.value;
+                    });
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.type = 'button';
+                    removeBtn.className = 'action-btn btn-delete';
+                    removeBtn.textContent = 'Remove';
+                    removeBtn.style.padding = '0.25rem 0.5rem';
+                    removeBtn.addEventListener('click', () => {
+                        const i = adminServiceImages.indexOf(imageObj);
+                        if (i > -1) adminServiceImages.splice(i, 1);
+                        item.remove();
+                    });
+
+                    item.appendChild(img);
+                    item.appendChild(sub);
+                    item.appendChild(removeBtn);
+                    preview.appendChild(item);
+                });
+            }
+
+            // Populate address fields
+            const addressEl = document.getElementById('serviceAddress');
+            const pincodeEl = document.getElementById('servicePincode');
+            const stateEl = document.getElementById('serviceState');
+            const districtEl = document.getElementById('serviceDistrict');
+
+            if (addressEl) addressEl.value = service.address || '';
+            if (pincodeEl) pincodeEl.value = service.pincode || '';
+            if (stateEl) stateEl.value = service.state || '';
+            if (districtEl) districtEl.value = service.district || '';
+
+            // Change submit button text for clarity
+            const submitBtn = document.querySelector('#addServiceForm button');
+            submitBtn.textContent = 'Update Service';
+
+            window.scrollTo(0, document.getElementById('addServiceForm').offsetTop - 100);
+        }
+
+        // ========== BOOKING MANAGEMENT ==========
+
+        // Approve booking
+        function approveBooking(index) {
+            const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+            bookings[index].status = 'confirmed';
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            loadBookings();
+            loadStats();
+            alert('Booking approved successfully!');
+        }
+
+        // Delete booking
+        function deleteBooking(index) {
+            if (!confirm('Are you sure you want to delete this booking?')) return;
+
+            const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+            bookings.splice(index, 1);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            loadBookings();
+            loadStats();
+            alert('Booking deleted successfully!');
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            loadStats();
+            loadBookings();
+            loadUsers();
+            loadHalls();
+            loadServices();
+
+            // Refresh every 5 seconds
+            setInterval(() => {
+                loadStats();
+                loadBookings();
+                loadUsers();
+                loadHalls();
+                loadServices();
+            }, 5000);
+        });
+    </script>
+    <!-- Address Field Scripts -->
+    <script src="admin-address.js"></script>
+    <script src="admin-address-patch.js"></script>
+    <script src="admin-storage-extension.js"></script>
+</body>
+
+</html>
